@@ -14,6 +14,8 @@ class ShapesPacker(BasePacker):
 
     def pack(self) -> list[gtfs.Shape]:
         result: list[gtfs.Shape] = []
+        if not self.has_file('shapes'):
+            return result
         with self.open_table('shapes') as f:
             for rows, shape_id, _ in self.sequence_reader(
                     f, 'shape_id', 'shape_pt_sequence', max_overlapping=1):

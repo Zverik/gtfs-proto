@@ -39,7 +39,7 @@ class StopsPacker(BasePacker):
             if row.get('zone_id'):
                 stop.zone = self.id_store[gtfs.B_ZONES].add(row['zone_id'])
             if orig_stop_id in areas:
-                stop.areas = areas[orig_stop_id]
+                stop.areas.extend(areas[orig_stop_id])
             stop.type = self.parse_location_type(row.get('location_type'))
             pstid = row.get('parent_station')
             if pstid:

@@ -57,6 +57,6 @@ class AreasPacker(BasePacker):
         result: dict[int, str] = {}
         if self.has_file('areas'):
             with self.open_table('areas') as f:
-                for row, area_id, _ in self.table_reader(f, 'network_id'):
+                for row, area_id, _ in self.table_reader(f, 'area_id'):
                     result[area_id] = row['area_name']
         return result

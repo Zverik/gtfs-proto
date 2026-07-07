@@ -11,6 +11,7 @@ from .. import gtfs_pb2 as gtfs
 class StopData:
     seq_id: int
     stop_id: int
+    gtfs_id: str
     headsign: int | None
     pickup: gtfs.PickupDropoff
     dropoff: gtfs.PickupDropoff
@@ -32,8 +33,10 @@ class Trip:
         # TODO: guard against md5 clashes - we cannot afford to lose stops!
         m = md5(usedforsecurity=False)
         m.update(row['route_id'].encode())
-        for s in self.stops:
-            m.update(s.to_bytes(4))
+        if row.get('shape_id'):
+            m.update(row['shape_id'].encode())
+        for s in stops:
+            m.update(s.gtfs_id.encode())
         self.stops_key = m.hexdigest()
 
     def __hash__(self) -> int:
@@ -109,6 +112,7 @@ class ItineraryPacker(BasePacker):
                 seq_id=int(row['stop_sequence']),
                 # The stop should be already in the table.
                 stop_id=self.id_store[gtfs.B_STOPS].ids[row['stop_id']],
+                gtfs_id=row['stop_id'],
                 headsign=self.strings.add(row.get('stop_headsign')),
                 pickup=self.parse_pickup_dropoff(row.get('pickup_type')),
                 dropoff=self.parse_pickup_dropoff(row.get('drop_off_type')),
