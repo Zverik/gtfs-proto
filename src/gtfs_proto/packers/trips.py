@@ -55,12 +55,13 @@ class TripsPacker(BasePacker):
                 fileobj, 'trip_id', 'stop_sequence', gtfs.B_TRIPS):
             cur_times: list[StopTime] = []
             for row in rows:
-                arrival = self.parse_time(row['arrival_time']) or 0
-                departure = self.parse_time(row['departure_time']) or 0
+                arrival = self.parse_time(row['arrival_time'])
+                departure = self.parse_time(row['departure_time'])
 
-                if not arrival and departure:
-                    arrival = departure
-                elif not departure and arrival:
+                # Midnight is a valid arrival, distinct from a blank field.
+                if arrival is None:
+                    arrival = departure if departure is not None else 0
+                if departure is None:
                     departure = arrival
                 arrival = round(arrival / 5)
                 departure = round(departure / 5)
@@ -90,8 +91,7 @@ class TripsPacker(BasePacker):
             else:
                 trip.departures.append(d - last_non_zero + 1)
                 last_non_zero = d
-            # d - a >= 0 because if d == 0, we set it to arrival time in from_stop_times().
-            arrivals.append(0 if not a else d - a)
+            arrivals.append(d - a)
         trip.arrivals.extend(self.cut_empty(arrivals, 0))
         trip.approximate = any(t.approximate for t in times)
 
